@@ -9,6 +9,10 @@
     <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
     <p class="rating">★ {{ product.rating|fa_digits }} {% if product.in_stock %}<span class="stock ok">موجود</span>{% else %}<span class="stock no">ناموجود</span>{% endif %}</p>
     <p class="price">{% if product.old_price %}<del>{{ product.old_price|fa_number }}</del> {% endif %}<strong>{{ product.price|fa_number }}</strong> تومان</p>
+    <form method="post" action="{% url 'shop:wishlist_toggle' product.id %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost" type="submit">{% if product.id in wishlist_ids %}♥ حذف از علاقه‌مندی‌ها{% else %}♡ افزودن به علاقه‌مندی‌ها{% endif %}</button>
+    </form>
     <form method="post" action="{% url 'shop:cart_add' product.id %}">
       {% csrf_token %}
       <button class="btn" type="submit" {% if not product.in_stock %}disabled{% endif %}>افزودن به سبد</button>

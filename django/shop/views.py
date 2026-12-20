@@ -17,8 +17,40 @@ SORTS = {
 }
 
 
+def _wishlist_ids(request):
+    return [int(i) for i in request.session.get("wishlist", [])]
+
+
 def _ctx(request, **extra):
-    return {"cart_count": cart_lib.count(request.session), **extra}
+    ids = _wishlist_ids(request)
+    return {"cart_count": cart_lib.count(request.session),
+            "wishlist_ids": ids, "wishlist_count": len(ids), **extra}
+
+
+def wishlist_view(request):
+    products = Product.objects.filter(pk__in=_wishlist_ids(request))
+    return render(request, "shop/wishlist.html", _ctx(request, products=products))
+
+
+@require_POST
+def wishlist_toggle(request, product_id):
+    get_object_or_404(Product, pk=product_id)
+    ids = _wishlist_ids(request)
+    if product_id in ids:
+        ids.remove(product_id)
+        messages.success(request, "از علاقه‌مندی‌ها حذف شد.")
+    else:
+        ids.append(product_id)
+        messages.success(request, "به علاقه‌مندی‌ها اضافه شد.")
+    request.session["wishlist"] = ids
+    request.session.modified = True
+    return redirect(request.POST.get("next") or "shop:wishlist")
+
+
+def special_offers(request):
+    products = [p for p in Product.objects.all() if p.discount_percent]
+    products.sort(key=lambda p: p.discount_percent, reverse=True)
+    return render(request, "shop/special_offers.html", _ctx(request, products=products))
 
 
 def product_list(request):

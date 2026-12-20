@@ -97,3 +97,28 @@ class CartAndCheckoutTests(TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Order.objects.count(), 0)
+
+
+class WishlistAndOffersTests(TestCase):
+    def setUp(self):
+        self.p1 = make_product(old_price=1_000_000, price=500_000)
+        self.p2 = make_product(name="بدون تخفیف", slug="no-off", price=300_000)
+
+    def test_wishlist_page_empty_and_toggle(self):
+        response = self.client.get(reverse("shop:wishlist"))
+        self.assertContains(response, "هنوز محصولی")
+        self.client.post(reverse("shop:wishlist_toggle", args=[self.p1.id]))
+        response = self.client.get(reverse("shop:wishlist"))
+        self.assertContains(response, "محصول آزمایشی")
+        self.client.post(reverse("shop:wishlist_toggle", args=[self.p1.id]))
+        response = self.client.get(reverse("shop:wishlist"))
+        self.assertNotContains(response, "محصول آزمایشی")
+
+    def test_special_offers_only_discounted(self):
+        response = self.client.get(reverse("shop:special_offers"))
+        self.assertContains(response, "محصول آزمایشی")
+        self.assertNotContains(response, "بدون تخفیف")
+
+    def test_no_demo_banner(self):
+        response = self.client.get(reverse("shop:list"))
+        self.assertNotContains(response, "خرید واقعی انجام نمی‌شود")

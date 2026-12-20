@@ -1,0 +1,10 @@
+{% extends "shop/base.html" %}
+{% block shop_title %}پیشنهاد ویژه{% endblock %}
+{% block content %}
+<p><a href="{% url 'shop:list' %}">← بازگشت به فروشگاه</a></p>
+<h1>پیشنهاد ویژه ⭐</h1>
+<p>محصولات تخفیف‌دار، از بیشترین تخفیف تا کمترین.</p>
+<div class="grid">
+  {% for product in products %}{% include "shop/_product_card.html" %}{% empty %}<p>در حال حاضر پیشنهاد ویژه‌ای نیست.</p>{% endfor %}
+</div>
+{% endblock %}

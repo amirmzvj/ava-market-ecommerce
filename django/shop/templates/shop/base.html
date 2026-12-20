@@ -4,11 +4,12 @@
 {% block meta_description %}آوا مارکت — فروشگاه اینترنتی نمایشی (برند خیالی) با جنگو{% endblock %}
 {% block extra_css %}<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">{% endblock %}
 {% block body %}
-<div class="demo-bar">دموی نمایشی جنگو — برند و کالاها خیالی‌اند و خرید واقعی انجام نمی‌شود.</div>
 <header class="site-header">
   <a class="brand" href="{% url 'shop:list' %}"><span class="brand-mark" aria-hidden="true">آ</span> آوا مارکت</a>
   <nav>
     <a href="{% url 'shop:list' %}">فروشگاه</a>
+    <a href="{% url 'shop:special_offers' %}">پیشنهاد ویژه</a>
+    <a href="{% url 'shop:wishlist' %}">علاقه‌مندی‌ها ♡ <span class="badge">{{ wishlist_count|fa_digits }}</span></a>
     <a href="{% url 'shop:cart' %}">سبد خرید <span class="badge">{{ cart_count|fa_digits }}</span></a>
   </nav>
 </header>
