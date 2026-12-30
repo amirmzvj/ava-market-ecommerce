@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem, Product
+from .models import Order, OrderItem, Product, SupportHandoff, SupportQuestionLog
 
 
 @admin.register(Product)
@@ -30,3 +30,17 @@ class OrderAdmin(admin.ModelAdmin):
 class OrderItemAdmin(admin.ModelAdmin):
     list_display = ["order", "name", "price", "quantity"]
     search_fields = ["name"]
+
+
+@admin.register(SupportQuestionLog)
+class SupportQuestionLogAdmin(admin.ModelAdmin):
+    list_display = ["question", "intent", "answered", "created_at"]
+    list_filter = ["answered", "intent", "created_at"]
+    search_fields = ["question", "intent"]
+    readonly_fields = ["question", "intent", "answered", "created_at"]
+
+
+@admin.register(SupportHandoff)
+class SupportHandoffAdmin(admin.ModelAdmin):
+    list_display = ["id", "created_at"]
+    readonly_fields = ["summary", "created_at"]

@@ -2,21 +2,78 @@
 {% load static fa_extras %}
 {% block title %}{% block shop_title %}آوا مارکت{% endblock %} | فروشگاه نمایشی{% endblock %}
 {% block meta_description %}آوا مارکت — فروشگاه اینترنتی نمایشی (برند خیالی) با جنگو{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'shop/css/shop.css' %}">{% endblock %}
+{% block extra_css %}<script>try{if(localStorage.getItem('ava-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script><link rel="stylesheet" href="{% static 'shop/css/shop.css' %}?v=20261230e"><link rel="stylesheet" href="{% static 'shop/css/support-chat.css' %}?v=20261230e">{% endblock %}
 {% block body %}
+<div class="ava-progress" id="ava-progress" aria-hidden="true"></div>
 <header class="site-header">
-  <a class="brand" href="{% url 'shop:list' %}"><span class="brand-mark" aria-hidden="true">آ</span> آوا مارکت</a>
-  <nav>
+  <a class="brand" href="{% url 'shop:list' %}"><span class="brand-mark" aria-hidden="true">آ</span><span>آوا مارکت<small>AVA MARKET · DEMO</small></span></a>
+  <nav aria-label="ناوبری اصلی">
     <a href="{% url 'shop:list' %}">فروشگاه</a>
-    <a href="{% url 'shop:special_offers' %}">پیشنهاد ویژه</a>
-    <a href="{% url 'shop:wishlist' %}">علاقه‌مندی‌ها ♡ <span class="badge">{{ wishlist_count|fa_digits }}</span></a>
-    <a href="{% url 'shop:cart' %}">سبد خرید <span class="badge">{{ cart_count|fa_digits }}</span></a>
+    <a href="{% url 'shop:special_offers' %}">⭐ پیشنهاد ویژه</a>
+    <a href="{% url 'shop:wishlist' %}">♡ علاقه‌مندی‌ها <span class="badge">{{ wishlist_count|fa_digits }}</span></a>
+    <a href="{% url 'shop:cart' %}">🛒 سبد خرید <span class="badge">{{ cart_count|fa_digits }}</span></a>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="حالت تاریک" aria-pressed="false">🌙</button>
   </nav>
 </header>
 <main class="wrap">
   {% if messages %}<div class="messages">{% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer class="site-footer">آوا مارکت — دموی فروشگاه اینترنتی با Django · کد تخفیف نمایشی: <code>DEMO10</code></footer>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="{% url 'shop:list' %}"><span class="brand-mark" aria-hidden="true">آ</span><span>آوا مارکت<small>AVA MARKET · DEMO</small></span></a>
+      <p>برند و محصولات این فروشگاه کاملاً خیالی‌اند؛ نمونه‌کاری فارسی و راست‌چین با Django، جست‌وجوی زنده، سبد خرید و پشتیبانی خودکار.</p>
+      <p>کد تخفیف نمایشی: <code data-copy-text="DEMO10" title="برای کپی کلیک کنید">DEMO10</code></p>
+    </div>
+    <nav aria-label="دسترسی سریع"><h4>دسترسی سریع</h4>
+      <a href="{% url 'shop:list' %}">فروشگاه</a>
+      <a href="{% url 'shop:special_offers' %}">پیشنهاد ویژه</a>
+      <a href="{% url 'shop:wishlist' %}">علاقه‌مندی‌ها</a>
+      <a href="{% url 'shop:cart' %}">سبد خرید</a>
+    </nav>
+    <div class="foot-col"><h4>خدمات مشتریان</h4>
+      <a href="{% url 'shop:list' %}">پیگیری سفارش نمایشی</a>
+      <a href="{% url 'shop:list' %}">شرایط بازگشت ۱۴ روزه</a>
+      <a href="{% url 'shop:list' %}">حریم خصوصی</a>
+      <a href="{% url 'shop:list' %}">پرسش‌های متداول</a>
+    </div>
+    <div class="foot-col"><h4>تماس نمایشی</h4>
+      <a href="mailto:demo@example.com">demo@example.com</a>
+      <a href="tel:+980000000000">۰۲۱-۰۰۰۰ ۰۰۰۰</a>
+      <p>تبریز، خیابان خیالی آوا، پلاک ۱۰<br>هر روز ۹ صبح تا ۹ شب</p>
+    </div>
+  </div>
+  <div class="foot-credit">
+    <span>آوا مارکت — دموی فروشگاه اینترنتی با Django · بدون فروش واقعی</span>
+    <span>ارسال رایگان بالای ۲٬۰۰۰٬۰۰۰ تومان 🚚</span>
+  </div>
+</footer>
+<div class="ava-support" id="ava-support" data-home-url="{% url 'shop:list' %}" data-cart-url="{% url 'shop:cart' %}" data-offers-url="{% url 'shop:special_offers' %}" data-wishlist-url="{% url 'shop:wishlist' %}" data-shipping-fee="90000" data-free-threshold="2000000" data-feedback-url="{% url 'shop:support_feedback' %}" data-action-url="{% url 'shop:support_action' %}" data-report-url="{% url 'shop:support_report' %}">
+  <button type="button" class="ava-support-fab" aria-expanded="false" aria-controls="ava-support-panel" aria-label="باز کردن چت پشتیبانی">
+    <span class="ava-fab-dot" aria-hidden="true"></span>
+    <span class="ava-fab-icon" aria-hidden="true">💬</span>
+    <span class="ava-fab-label">پشتیبانی آوا</span>
+  </button>
+  <section class="ava-support-panel" id="ava-support-panel" role="dialog" aria-modal="false" aria-labelledby="ava-support-title" hidden>
+    <div class="ava-support-head">
+      <span class="ava-support-avatar" aria-hidden="true">آ</span>
+      <div>
+        <h2 id="ava-support-title">پشتیبانی آوا مارکت</h2>
+        <p aria-live="polite"><i aria-hidden="true"></i> قاعده‌محور (بدون LLM) · همیشه آنلاین</p>
+      </div>
+      <button type="button" class="ava-support-close" aria-label="بستن چت پشتیبانی">✕</button>
+    </div>
+    <div class="ava-support-msgs" role="log" aria-live="polite" aria-label="گفت‌وگو با پشتیبانی"></div>
+    <div class="ava-support-chips" role="group" aria-label="پرسش‌های پرتکرار"></div>
+    <form class="ava-support-form">{% csrf_token %}
+      <label class="ava-support-sr" for="ava-support-input" hidden>پیام شما به پشتیبانی</label>
+      <input class="ava-support-input" id="ava-support-input" type="text" maxlength="4000" autocomplete="off" placeholder="سؤالتان را بنویسید… مثلاً: هزینه ارسال؟" aria-label="پیام شما به پشتیبانی" aria-describedby="ava-support-note">
+      <button type="submit" class="ava-support-send" aria-label="ارسال پیام">➤</button>
+    </form>
+    <p class="ava-support-note" id="ava-support-note">پاسخ‌گوی قاعده‌محور است (LLM نیست)؛ چند سؤال با هم، افزودن به سبد، کد تخفیف و پیگیری با موبایل.</p>
+  </section>
+</div>
+<button type="button" class="ava-to-top" id="ava-to-top" aria-label="بازگشت به بالای صفحه">↑</button>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'shop/js/shop.js' %}"></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'shop/js/shop.js' %}?v=20261230e"></script><script src="{% static 'shop/js/search.js' %}?v=20261230e"></script><script src="{% static 'shop/js/support-chat.js' %}?v=20261230e"></script>{% endblock %}

@@ -1,0 +1,163 @@
+/* Ava Market — rule-based Persian support chat widget (offline, no API).
+   Shared verbatim with the static index.html demo. RTL-first. */
+.ava-support{--ava-terra:#c4532e;--ava-terra-d:#933716;--ava-ink:#2b2118;--ava-paper:#fffdf8;
+  --ava-cream:#fff3df;--ava-line:#ecd9bf;--ava-gold:#d9a441;--ava-olive:#687044;
+  font-family:inherit;color:var(--ava-ink)}
+.ava-support-fab{position:fixed;bottom:1.15rem;inset-inline-end:1.15rem;z-index:130;
+  display:inline-flex;align-items:center;gap:.55rem;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--ava-terra),var(--ava-terra-d));color:#fff;
+  font:inherit;font-weight:800;font-size:.98rem;padding:.85rem 1.25rem;border-radius:99px;
+  box-shadow:0 16px 38px rgba(147,55,22,.38);transition:transform .22s,box-shadow .22s}
+.ava-support-fab:hover{transform:translateY(-3px);box-shadow:0 22px 44px rgba(147,55,22,.45)}
+.ava-support-fab .ava-fab-icon{font-size:1.25rem;line-height:1}
+.ava-support-fab .ava-fab-dot{position:absolute;top:-3px;inset-inline-start:-3px;width:14px;height:14px;
+  border-radius:50%;background:var(--ava-gold);border:2.5px solid #fff;animation:ava-pulse 1.8s ease-in-out infinite}
+.ava-support-fab[aria-expanded="true"] .ava-fab-dot{display:none}
+@keyframes ava-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.ava-support-panel{position:fixed;bottom:5.6rem;inset-inline-end:1.15rem;z-index:131;
+  width:min(392px,calc(100vw - 1.6rem));height:min(600px,calc(100dvh - 7.2rem));
+  display:flex;flex-direction:column;background:var(--ava-paper);border:1px solid var(--ava-line);
+  border-radius:24px;overflow:hidden;box-shadow:0 30px 70px rgba(74,40,18,.32);
+  opacity:0;transform:translateY(16px) scale(.98);pointer-events:none;
+  transition:opacity .26s,transform .26s cubic-bezier(.2,.8,.25,1)}
+.ava-support-panel.open{opacity:1;transform:none;pointer-events:auto}
+.ava-support-panel[hidden]{display:none}
+.ava-support-head{display:flex;align-items:center;gap:.75rem;padding:.95rem 1.1rem;color:#fff;
+  background:linear-gradient(135deg,var(--ava-terra),var(--ava-terra-d))}
+.ava-support-avatar{width:44px;height:44px;flex:0 0 auto;border-radius:50% 50% 50% 10px;
+  background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.45);
+  display:grid;place-items:center;font-size:1.3rem;font-weight:900}
+.ava-support-head h2{font-size:1.05rem;line-height:1.4;margin:0}
+.ava-support-head p{margin:0;font-size:.8rem;opacity:.92;display:flex;align-items:center;gap:.35rem}
+.ava-support-head p i{width:8px;height:8px;border-radius:50%;background:#b7d977;display:block}
+.ava-support-close{margin-inline-start:auto;width:38px;height:38px;flex:0 0 auto;border-radius:50%;
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;
+  font-size:1rem;cursor:pointer;transition:.2s}
+.ava-support-close:hover{background:rgba(255,255,255,.3);transform:rotate(90deg)}
+.ava-support-msgs{flex:1;overflow-y:auto;padding:1rem .95rem;display:flex;flex-direction:column;gap:.6rem;
+  background:radial-gradient(circle at 85% 0,#ffe9d2 0,transparent 55%),var(--ava-cream);
+  scrollbar-width:thin;scrollbar-color:#d9bfa0 transparent}
+.ava-msg{max-width:86%;padding:.62rem .9rem;border-radius:18px;line-height:1.85;font-size:.94rem;
+  white-space:pre-line;overflow-wrap:anywhere;animation:ava-rise .3s both}
+@keyframes ava-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ava-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--ava-line);
+  border-start-start-radius:6px;box-shadow:0 4px 14px rgba(96,52,25,.07)}
+.ava-msg.user{align-self:flex-end;background:var(--ava-terra);color:#fff;border-end-end-radius:6px}
+.ava-msg .ava-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem;white-space:normal}
+.ava-msg .ava-actions a,.ava-msg .ava-actions button{font:inherit;font-size:.85rem;font-weight:800;
+  cursor:pointer;text-decoration:none;color:var(--ava-terra-d);background:#fff3df;
+  border:1.5px solid var(--ava-terra);border-radius:99px;padding:.28rem .85rem;transition:.18s}
+.ava-msg .ava-actions a:hover,.ava-msg .ava-actions button:hover{background:var(--ava-terra);color:#fff}
+.ava-typing{align-self:flex-start;display:inline-flex;gap:5px;align-items:center;background:#fff;
+  border:1px solid var(--ava-line);border-radius:18px;border-start-start-radius:6px;padding:.75rem 1rem}
+.ava-typing i{width:8px;height:8px;border-radius:50%;background:var(--ava-terra);opacity:.35;
+  animation:ava-blink 1.1s ease-in-out infinite}
+.ava-typing i:nth-child(2){animation-delay:.18s}.ava-typing i:nth-child(3){animation-delay:.36s}
+@keyframes ava-blink{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.ava-support-chips{display:flex;gap:.45rem;flex-wrap:wrap;padding:.65rem .85rem .15rem;background:var(--ava-cream)}
+.ava-chip{font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;color:var(--ava-terra-d);
+  background:#fff;border:1.5px solid var(--ava-line);border-radius:99px;padding:.32rem .85rem;transition:.18s}
+.ava-chip:hover{border-color:var(--ava-terra);background:#fff3df;transform:translateY(-1px)}
+.ava-support-form{display:flex;gap:.55rem;padding:.75rem .85rem .9rem;background:var(--ava-cream)}
+.ava-support-form input{flex:1;min-width:0;font:inherit;font-size:.95rem;padding:.68rem 1rem;
+  border:1.5px solid var(--ava-line);border-radius:99px;background:#fff;color:var(--ava-ink)}
+.ava-support-form input:focus{outline:none;border-color:var(--ava-terra);
+  box-shadow:0 0 0 3px rgba(196,83,46,.18)}
+.ava-support-send{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--ava-terra);color:#fff;font-size:1.15rem;display:grid;place-items:center;transition:.2s;transform:scaleX(-1)}
+.ava-support-send:hover{background:var(--ava-terra-d);transform:scale(-1.06,1.06)}
+.ava-support-send:disabled{opacity:.5;cursor:wait;transform:none}
+.ava-support-note{margin:0;padding:0 .95rem .7rem;background:var(--ava-cream);
+  font-size:.74rem;color:#8a7767;text-align:center}
+.ava-support :focus-visible{outline:3px solid rgba(217,164,65,.75);outline-offset:2px}
+@media(max-width:560px){
+  .ava-support-fab{bottom:.9rem;inset-inline-end:.9rem;padding:.8rem 1.05rem}
+  .ava-support-fab .ava-fab-label{display:none}
+  .ava-support-panel{bottom:5rem;inset-inline:.8rem;width:auto;height:min(560px,calc(100dvh - 6.4rem))}
+  .ava-msg{max-width:92%}
+}
+@media(prefers-reduced-motion:reduce){
+  .ava-support *,.ava-support *::before,.ava-support *::after{
+    animation:none!important;transition:none!important}
+}
+
+/* ---- bot v3: cards, meta/seen, rating, dynamic chips ---- */
+.ava-support-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ava-card{display:block;margin-top:.55rem;background:#fffdf8;border:1.5px solid var(--ava-line);
+  border-radius:14px;padding:.6rem .8rem;white-space:normal}
+.ava-card-head{display:flex;align-items:center;gap:.5rem;justify-content:space-between;
+  padding-bottom:.4rem;margin-bottom:.4rem;border-bottom:1px dashed var(--ava-line)}
+.ava-card-head b{font-size:.92rem;color:var(--ava-terra-d)}
+.ava-card-head i{font-style:normal;font-size:.74rem;font-weight:800;color:var(--ava-olive);
+  background:#eef2e2;border-radius:99px;padding:.08rem .55rem;white-space:nowrap}
+.ava-card-row{display:flex;justify-content:space-between;gap:1rem;font-size:.87rem;padding:.12rem 0}
+.ava-card-row span{color:#8a7767}
+.ava-meta{display:block;margin-top:.35rem;font-size:.7rem;opacity:.75;text-align:end;white-space:normal}
+.ava-msg.user .ava-meta{color:#ffe9d2}
+.ava-rating{align-self:center;display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;
+  justify-content:center;background:#fff;border:1px solid var(--ava-line);border-radius:99px;
+  padding:.4rem .9rem;font-size:.85rem;font-weight:700;animation:ava-rise .3s both}
+.ava-rating button{border:0;background:none;cursor:pointer;font-size:1.25rem;line-height:1;
+  color:#d9bfa0;padding:.1rem;transition:transform .15s,color .15s}
+.ava-rating button:hover,.ava-rating button:focus-visible{color:var(--ava-gold);transform:scale(1.25)}
+.ava-chip:focus-visible,.ava-rating button:focus-visible{outline:3px solid rgba(217,164,65,.75);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.ava-rating{animation:none}.ava-rating button{transition:none}}
+
+/* ---- fix pass 2026-12-30: dark mode + FAB hides while panel open ---- */
+html[data-theme="dark"] .ava-support{--ava-ink:#f7ead9;--ava-paper:#2a1b13;--ava-cream:#241610;--ava-line:#4a3220}
+html[data-theme="dark"] .ava-msg.bot,html[data-theme="dark"] .ava-chip,
+html[data-theme="dark"] .ava-support-form input,html[data-theme="dark"] .ava-card,
+html[data-theme="dark"] .ava-rating,html[data-theme="dark"] .ava-typing{background:#332016;color:var(--ava-ink)}
+html[data-theme="dark"] .ava-msg .ava-actions a,html[data-theme="dark"] .ava-msg .ava-actions button{background:#3a2417;color:#f0b48a}
+html[data-theme="dark"] .ava-support-note{color:#c9ab8d}
+html[data-theme="dark"] .ava-chip:hover{background:#3a2417}
+.ava-support:has(.ava-support-panel.open) .ava-support-fab{opacity:0;pointer-events:none;transform:translateY(8px)}
+@media(max-width:560px){
+  .ava-support-panel{bottom:4.8rem;inset-inline:.6rem;height:min(560px,calc(100dvh - 5.6rem))}
+}
+
+/* ---- bot v4: smoother motion, stage chips, theme-synced dark mode ---- */
+.ava-support-panel{transition:opacity .34s ease,transform .42s cubic-bezier(.16,1.1,.3,1);
+  transform:translateY(22px) scale(.965);transform-origin:bottom left}
+[dir="rtl"] .ava-support-panel{transform-origin:bottom right}
+.ava-support-panel.open{transform:none}
+.ava-support-msgs{scroll-behavior:smooth}
+.ava-msg{animation:ava-msg-in .38s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes ava-msg-in{from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:none}}
+.ava-msg.user{animation-name:ava-msg-in-user}
+@keyframes ava-msg-in-user{from{opacity:0;transform:translateY(10px) scale(.98)}
+  to{opacity:1;transform:none}}
+.ava-chip{animation:ava-chip-in .3s ease both;transition:transform .18s,background .18s,border-color .18s}
+.ava-chip:nth-child(2){animation-delay:.03s}.ava-chip:nth-child(3){animation-delay:.06s}
+.ava-chip:nth-child(4){animation-delay:.09s}.ava-chip:nth-child(5){animation-delay:.12s}
+.ava-chip:nth-child(6){animation-delay:.15s}.ava-chip:nth-child(7){animation-delay:.18s}
+@keyframes ava-chip-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ava-chip:active{transform:scale(.96)}
+.ava-card{animation:ava-msg-in .4s .05s cubic-bezier(.2,.9,.3,1.1) both}
+.ava-msg .ava-actions button:disabled{opacity:.55;cursor:wait}
+.ava-support-fab{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),box-shadow .25s,opacity .25s}
+.ava-support-head,.ava-support-msgs,.ava-support-chips,.ava-support-form,
+.ava-support-note,.ava-msg.bot,.ava-chip,.ava-card,.ava-rating,.ava-typing{
+  transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+/* Dark: follows html[data-theme="dark"] (site toggle) and .ava-dark sync class */
+html[data-theme="dark"] .ava-support,.ava-support.ava-dark{
+  --ava-ink:#f7ead9;--ava-paper:#2a1b13;--ava-cream:#241610;--ava-line:#4a3220}
+html[data-theme="dark"] .ava-msg.bot,html[data-theme="dark"] .ava-chip,
+html[data-theme="dark"] .ava-support-form input,html[data-theme="dark"] .ava-card,
+html[data-theme="dark"] .ava-rating,html[data-theme="dark"] .ava-typing,
+.ava-support.ava-dark .ava-msg.bot,.ava-support.ava-dark .ava-chip,
+.ava-support.ava-dark .ava-support-form input,.ava-support.ava-dark .ava-card,
+.ava-support.ava-dark .ava-rating,.ava-support.ava-dark .ava-typing{
+  background:#332016;color:var(--ava-ink)}
+html[data-theme="dark"] .ava-msg .ava-actions a,
+html[data-theme="dark"] .ava-msg .ava-actions button,
+.ava-support.ava-dark .ava-msg .ava-actions a,
+.ava-support.ava-dark .ava-msg .ava-actions button{background:#3a2417;color:#f0b48a}
+html[data-theme="dark"] .ava-card-head b,.ava-support.ava-dark .ava-card-head b{color:#f0b48a}
+html[data-theme="dark"] .ava-card-row span,.ava-support.ava-dark .ava-card-row span{color:#c9ab8d}
+@media(prefers-reduced-motion:reduce){
+  .ava-msg,.ava-chip,.ava-card{animation:none!important}
+  .ava-support-panel,.ava-support-fab{transition:none!important}
+  .ava-support-msgs{scroll-behavior:auto}
+}

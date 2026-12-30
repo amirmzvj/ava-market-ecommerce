@@ -1,0 +1,37 @@
+{% extends "shop/base.html" %}
+{% load fa_extras %}
+{% block shop_title %}گزارش پشتیبانی{% endblock %}
+{% block content %}
+<section class="wrap" style="max-width:900px;margin:2rem auto;padding:0 1rem">
+  <h1>📋 گزارش پشتیبانی آوا مارکت</h1>
+  <p>پاسخ‌گوی چت، <b>قاعده‌محور</b> است (بدون LLM). این صفحه فقط برای مدیر سایت است؛
+     شماره‌های موبایل در لاگ‌ها ماسک شده‌اند.</p>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0">
+    <div class="card" style="padding:1rem 1.4rem"><b>{{ total_questions|fa_digits }}</b><br>کل پرسش‌های ثبت‌شده</div>
+    <div class="card" style="padding:1rem 1.4rem"><b>{{ unanswered_count|fa_digits }}</b><br>پرسش بی‌پاسخ</div>
+    <div class="card" style="padding:1rem 1.4rem"><b>{{ handoffs|length|fa_digits }}</b><br>تحویل به انسان (نمایش اخیر)</div>
+  </div>
+
+  <h2>پرتکرارترین موضوع‌ها</h2>
+  <ul>{% for row in top_intents %}<li><code>{{ row.intent }}</code> — {{ row.n|fa_digits }} بار</li>
+  {% empty %}<li>هنوز پرسشی ثبت نشده است.</li>{% endfor %}</ul>
+
+  <h2>❓ پرسش‌های بی‌پاسخ</h2>
+  <ul>{% for log in unanswered %}<li>{{ log.question }} <small>({{ log.created_at }})</small></li>
+  {% empty %}<li>پرسش بی‌پاسخی نیست. 🎉</li>{% endfor %}</ul>
+
+  <h2>🕘 پرسش‌های اخیر</h2>
+  <ul>{% for log in recent %}
+    <li>{% if log.answered %}✓{% else %}؟{% endif %} {{ log.question }}
+      <small>— {{ log.intent }} · {{ log.created_at }}</small></li>
+  {% empty %}<li>هنوز پرسشی ثبت نشده است.</li>{% endfor %}</ul>
+
+  <h2>🙋 تحویل‌ها به پشتیبانی انسانی</h2>
+  {% for h in handoffs %}
+    <article class="card" style="padding:1rem;margin:.6rem 0;white-space:pre-line">
+      <b>#{{ h.id|fa_digits }}</b> <small>{{ h.created_at }}</small>
+      <p>{{ h.summary }}</p>
+    </article>
+  {% empty %}<p>تحویلی ثبت نشده است.</p>{% endfor %}
+</section>
+{% endblock %}

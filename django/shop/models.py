@@ -34,6 +34,11 @@ class Product(models.Model):
         return reverse("shop:detail", kwargs={"slug": self.slug})
 
     @property
+    def image_static(self):
+        """Real product photo shipped as a static asset, keyed by slug."""
+        return f"shop/img/products/{self.slug}.jpg"
+
+    @property
     def discount_percent(self):
         if self.old_price and self.old_price > self.price:
             return round((1 - self.price / self.old_price) * 100)
@@ -93,3 +98,35 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.price * self.quantity
+
+
+class SupportQuestionLog(models.Model):
+    """One rule-based support-chat question (phone numbers masked before save)."""
+
+    question = models.TextField("پرسش")
+    intent = models.CharField("قصد تشخیص‌داده‌شده", max_length=80, blank=True)
+    answered = models.BooleanField("پاسخ داده شد", default=True)
+    created_at = models.DateTimeField("زمان", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "لاگ پرسش پشتیبانی"
+        verbose_name_plural = "لاگ پرسش‌های پشتیبانی"
+
+    def __str__(self):
+        return f"{'✓' if self.answered else '؟'} {self.question[:60]}"
+
+
+class SupportHandoff(models.Model):
+    """Human-handoff summary created from the support chat."""
+
+    summary = models.TextField("خلاصهٔ گفت‌وگو")
+    created_at = models.DateTimeField("زمان", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "تحویل به پشتیبانی انسانی"
+        verbose_name_plural = "تحویل‌ها به پشتیبانی انسانی"
+
+    def __str__(self):
+        return f"تحویل #{self.pk} — {self.created_at:%Y-%m-%d %H:%M}"

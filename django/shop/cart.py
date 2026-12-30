@@ -1,13 +1,14 @@
 """Session-based cart helpers for the shop demo.
 
 Cart lives in the session as ``{"cart": {"<product_id>": qty}, "coupon": "DEMO10"}``.
-Pricing rules mirror the static demo: DEMO10 = 10% off, free shipping at/above
+Pricing rules mirror the static demo: demo coupons below, free shipping at/above
 2,000,000 تومان, otherwise 90,000 تومان.
 """
 from .models import Product
 
 COUPON_CODE = "DEMO10"
-COUPON_RATE = 0.10
+COUPONS = {"DEMO10": 0.10, "AVA15": 0.15, "TABRIZ20": 0.20}
+COUPON_RATE = COUPONS[COUPON_CODE]
 FREE_SHIPPING_THRESHOLD = 2_000_000
 SHIPPING_FEE = 90_000
 MAX_QTY = 10
@@ -65,7 +66,7 @@ def summary(session):
         subtotal += line_total
         items.append({"product": product, "quantity": qty, "line_total": line_total})
     coupon = session.get("coupon", "")
-    discount = round(subtotal * COUPON_RATE) if coupon == COUPON_CODE else 0
+    discount = round(subtotal * COUPONS.get(coupon, 0))
     if not items or subtotal - discount >= FREE_SHIPPING_THRESHOLD:
         shipping = 0
     else:
@@ -77,6 +78,7 @@ def summary(session):
         "shipping": shipping,
         "total": subtotal - discount + shipping,
         "coupon": coupon,
+        "coupon_rate": COUPONS.get(coupon, 0),
         "free_shipping_threshold": FREE_SHIPPING_THRESHOLD,
         "count": sum(i["quantity"] for i in items),
     }

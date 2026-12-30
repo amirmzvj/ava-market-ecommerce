@@ -122,3 +122,202 @@ class WishlistAndOffersTests(TestCase):
     def test_no_demo_banner(self):
         response = self.client.get(reverse("shop:list"))
         self.assertNotContains(response, "خرید واقعی انجام نمی‌شود")
+
+
+class SupportWidgetTests(TestCase):
+    def test_support_chat_widget_on_home_and_cart(self):
+        for url in (reverse("shop:list"), reverse("shop:cart")):
+            response = self.client.get(url)
+            self.assertContains(response, 'id="ava-support"')
+            self.assertContains(response, "پشتیبانی آوا مارکت")
+            self.assertContains(response, "shop/css/support-chat.css")
+            self.assertContains(response, "shop/js/support-chat.js")
+            self.assertContains(response, 'id="ava-progress"')
+            self.assertContains(response, 'id="ava-to-top"')
+
+
+class SearchAndShowcaseTests(TestCase):
+    def setUp(self):
+        make_product(old_price=1_000_000, featured=True)
+        make_product(name="قهوهٔ آزمایشی", slug="test-coffee", category="food", price=300_000)
+
+    def test_home_has_search_index_and_filters(self):
+        response = self.client.get(reverse("shop:list"))
+        self.assertContains(response, 'id="ava-search-input"')
+        self.assertContains(response, 'id="ava-search-index"')
+        self.assertContains(response, 'id="filter-off"')
+        self.assertContains(response, 'id="filter-min"')
+        self.assertContains(response, "shop/js/search.js")
+        self.assertContains(response, "قهوهٔ آزمایشی")
+        index = response.context["search_index"]
+        self.assertEqual(len(index), 2)
+        self.assertIn("خانه و آشپزخانه", [i["category_label"] for i in index])
+
+    def test_home_showcase_sections(self):
+        response = self.client.get(reverse("shop:list"))
+        for text in ("دسته‌بندی‌ها", "محصول‌های ویژه", "حرف مشتری‌ها", "DEMO10"):
+            self.assertContains(response, text)
+        self.assertEqual(response.context["total_products"], 2)
+        self.assertEqual(response.context["discounted_count"], 1)
+
+class SupportFeedbackTests(TestCase):
+    def test_feedback_endpoint_stores_rating_in_session(self):
+        response = self.client.post(
+            reverse("shop:support_feedback"),
+            data='{"rating": 5, "intent": "shipping-cost"}',
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "rating": 5})
+        self.assertEqual(self.client.session["support_feedback"],
+                         [{"rating": 5, "intent": "shipping-cost"}])
+
+    def test_feedback_endpoint_rejects_invalid_rating(self):
+        for payload in ('{"rating": 9}', '{"rating": "x"}', "not-json"):
+            response = self.client.post(
+                reverse("shop:support_feedback"), data=payload,
+                content_type="application/json")
+            self.assertEqual(response.status_code, 400, payload)
+
+    def test_widget_carries_feedback_url_and_v3_bot(self):
+        from pathlib import Path
+        response = self.client.get(reverse("shop:list"))
+        self.assertContains(response, 'data-feedback-url="/support/feedback/"')
+        js = (Path(__file__).parent / "static/shop/js/support-chat.js").read_text(
+            encoding="utf-8")
+        for marker in ("expandSynonyms", "fuzzyHas", "clarify", "handoffAnswer",
+                       "showRating", "parseAmountFa", "دیده شد"):
+            self.assertIn(marker, js)
+
+
+class SupportActionTests(TestCase):
+    """Bot v4: real in-chat actions against the Django shop."""
+
+    def setUp(self):
+        self.product = make_product(price=1_000_000)
+
+    def action(self, payload):
+        import json as _json
+        return self.client.post(reverse("shop:support_action"),
+                                data=_json.dumps(payload),
+                                content_type="application/json")
+
+    def test_add_to_cart_action_updates_session_cart(self):
+        response = self.action({"action": "add_to_cart",
+                                "product_id": self.product.id, "quantity": 2})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["cart"]["count"], 2)
+        self.assertEqual(data["cart"]["subtotal"], 2_000_000)
+        cart = self.client.get(reverse("shop:cart")).context["cart"]
+        self.assertEqual(cart["count"], 2)
+
+    def test_add_to_cart_unknown_product_404(self):
+        response = self.action({"action": "add_to_cart", "product_id": 99999})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(response.json()["ok"])
+
+    def test_apply_coupon_validated_codes(self):
+        self.action({"action": "add_to_cart", "product_id": self.product.id})
+        for code, rate in (("DEMO10", 0.10), ("AVA15", 0.15), ("TABRIZ20", 0.20)):
+            data = self.action({"action": "apply_coupon", "code": code}).json()
+            self.assertTrue(data["ok"], code)
+            self.assertEqual(data["cart"]["discount"], round(1_000_000 * rate))
+        bad = self.action({"action": "apply_coupon", "code": "NOPE99"})
+        self.assertEqual(bad.status_code, 400)
+        self.assertFalse(bad.json()["ok"])
+
+    def test_track_order_by_mobile_real_lookup(self):
+        Order.objects.create(name="کاربر", phone="09123456789", city="تبریز",
+                             address="نشانی", total=500_000,
+                             status=Order.Status.SHIPPED)
+        data = self.action({"action": "track_order",
+                            "phone": "۰۹۱۲۳۴۵۶۷۸۹"}).json()  # Persian digits
+        self.assertTrue(data["ok"])
+        self.assertEqual(len(data["orders"]), 1)
+        self.assertEqual(data["orders"][0]["status"], "ارسال‌شده")
+        self.assertIn("***", data["phone_masked"])
+
+    def test_track_order_invalid_phone_and_no_orders(self):
+        bad = self.action({"action": "track_order", "phone": "123"})
+        self.assertEqual(bad.status_code, 400)
+        data = self.action({"action": "track_order", "phone": "09120000000"}).json()
+        self.assertEqual(data["orders"], [])
+
+    def test_log_question_masks_phone_and_marks_unanswered(self):
+        from .models import SupportQuestionLog
+        self.action({"action": "log_question",
+                     "question": "سفارش 09123456789 کجاست؟",
+                     "intent": "tracking", "answered": True})
+        self.action({"action": "log_question", "question": "سؤال عجیب بی‌جواب",
+                     "intent": "fallback", "answered": False})
+        logs = list(SupportQuestionLog.objects.order_by("id"))
+        self.assertEqual(len(logs), 2)
+        self.assertNotIn("09123456789", logs[0].question)
+        self.assertIn("0912***89", logs[0].question)
+        self.assertFalse(logs[1].answered)
+
+    def test_handoff_summary_stored_masked(self):
+        from .models import SupportHandoff
+        data = self.action({"action": "handoff",
+                            "summary": "خلاصه\nموبایل: 09123456789"}).json()
+        self.assertTrue(data["ok"])
+        handoff = SupportHandoff.objects.get()
+        self.assertNotIn("09123456789", handoff.summary)
+
+    def test_report_staff_only_and_shows_unanswered(self):
+        from django.contrib.auth.models import User
+        from .models import SupportQuestionLog
+        SupportQuestionLog.objects.create(question="بی‌جواب مانده",
+                                          intent="fallback", answered=False)
+        response = self.client.get(reverse("shop:support_report"))
+        self.assertIn(response.status_code, (302, 403))  # login redirect
+        User.objects.create_superuser("admin", "a@example.com", "pass12345x")
+        self.client.force_login(User.objects.get(username="admin"))
+        response = self.client.get(reverse("shop:support_report"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "بی‌جواب مانده")
+        self.assertContains(response, "قاعده‌محور")
+
+    def test_seed_demo_orders_trackable_and_idempotent(self):
+        from django.core.management import call_command
+        call_command("seed_demo", verbosity=0)
+        call_command("seed_demo", verbosity=0)
+        self.assertEqual(Order.objects.filter(phone="09120000000").count(), 2)
+        data = self.action({"action": "track_order", "phone": "09120000000"}).json()
+        self.assertEqual(len(data["orders"]), 2)
+
+
+class SupportBotV4WidgetTests(TestCase):
+    def test_widget_action_urls_and_honest_label(self):
+        response = self.client.get(reverse("shop:list"))
+        self.assertContains(response, 'data-action-url="/support/action/"')
+        self.assertContains(response, 'data-report-url="/support/report/"')
+        self.assertContains(response, "قاعده‌محور (بدون LLM)")
+
+    def test_js_v4_features_present(self):
+        from pathlib import Path
+        js = (Path(__file__).parent / "static/shop/js/support-chat.js").read_text(
+            encoding="utf-8")
+        for marker in ("phoneticFold", "Damerau", "قارداش", "ساغ اول", "چاکریم",
+                       "detectPreferences", "ava-support-preferences",
+                       "stageChips", "trackByPhone", "09120000000",
+                       "logQuestion", "reportAnswer", "executeAction",
+                       "splitClauses", "syncTheme", "AVA15", "TABRIZ20",
+                       "بدون هوش مصنوعی"):
+            self.assertIn(marker, js)
+
+    def test_static_index_shares_bot_and_bridge(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[2]
+        html = (root / "index.html").read_text(encoding="utf-8")
+        js = (Path(__file__).parent / "static/shop/js/support-chat.js").read_text(
+            encoding="utf-8")
+        css = (Path(__file__).parent / "static/shop/css/support-chat.css").read_text(
+            encoding="utf-8")
+        self.assertIn(js.strip(), html)   # shared verbatim
+        self.assertIn(css.strip(), html)
+        for marker in ("window.avaShop", "ava-demo-orders", "TABRIZ20",
+                       "قاعده‌محور (بدون LLM)"):
+            self.assertIn(marker, html)
