@@ -128,7 +128,7 @@ python manage.py test
         ├── static/shop/        # css + js
         ├── management/commands/seed_demo.py
         ├── migrations/
-        └── tests.py            # 13 tests
+        └── tests.py            # 30 tests
 ```
 
 ## Author
@@ -152,11 +152,11 @@ MIT — see [LICENSE](LICENSE).
 - `rose-soap`: https://hyggecrafters.de/10-soap-making-for-beginners-cold-process/
 - `aloe-cream`: https://www.vecteezy.com/free-photos/aloe-vera-lotion
 - `wireless-headphones`: https://cms.cloudinary.vpsvc.com/image/fetch/c_scale,dpr_3.0,f_auto,q_auto:best,w_816/https%3A%2F%2Frendering.documents.cimpress.io%2Fv1%2Fvistaprint-prod%2Fpreview%3Fwidth%3D1500%26scene%3Dhttps%253A%252F%252Fcdn.scenes.documents.cimpress.io%252Fv3%252Fassets%252F2f182b46-705e-4905-a5c9-3923e35e04b5%252Frevisions%252F8ae813ba-3429-466b-8b6a-605d8b7d7c36%252Fcontent
-- `smart-watch`: https://www.suagenda.com/discover-the-best-smartwatch-for-huawei.html
+- `smart-watch`: منبع اصلی دیگر در دسترس نیست
 - `powerbank-20000`: https://www.printzone.ae/corporate-gifts
 - `mountain-honey`: https://es.vecteezy.com/foto/59280379-miel-con-panal-en-vaso-tarro
 - `arabica-coffee`: https://www.neat-packaging.com//assets/images/products/gallery-coffee-design-1-china-manufacturer.jpg
-- `saffron-1mesghal`: https://www.greenvalleyspices.com.au/shop/saffron-threads-1gm/
+- `saffron-1mesghal`: منبع اصلی دیگر در دسترس نیست
 - `piyarom-dates`: https://d3ectyws4rj41r.cloudfront.net/prod_granville/82/dates.png
 - `handwoven-scarf`: https://constantinus-handweaving.com/wp-content/uploads/2026/08/12-768x1024.png
 - `leather-bag`: https://www.bmaistudio.com/
