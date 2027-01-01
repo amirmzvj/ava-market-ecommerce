@@ -532,7 +532,63 @@ body{overflow-x:clip}
 .hero-photo{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 <script>try{if(localStorage.getItem('ava-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
-</head>
+<style id="design-system-polish">
+:root{
+--space-05:4px;--space-1:8px;--space-2:16px;--space-3:24px;--space-4:32px;--space-5:40px;--space-6:48px;--space-8:64px;--space-10:80px;--space-12:96px;
+--text-xs:.75rem;--text-sm:.875rem;--text-base:1rem;--text-lg:1.125rem;--text-xl:1.25rem;--text-2xl:clamp(1.375rem,2.4vw,1.625rem);--text-3xl:clamp(1.75rem,3.6vw,2.375rem);--text-4xl:clamp(2.25rem,5.2vw,3.5rem);
+--leading-tight:1.4;--leading-body:1.9;
+--radius-xs:8px;--radius-s:12px;--radius-m:16px;--radius-l:24px;--radius-pill:999px;
+--shadow-soft-sm:0 1px 2px rgba(15,20,35,.06),0 4px 16px rgba(15,20,35,.06);
+--shadow-soft-md:0 2px 4px rgba(15,20,35,.06),0 12px 32px rgba(15,20,35,.10);
+--shadow-soft-lg:0 4px 8px rgba(15,20,35,.07),0 24px 56px rgba(15,20,35,.14);
+--container:1240px;--grid-gutter:24px;
+--ease-out:cubic-bezier(.22,.61,.36,1);--dur-fast:160ms;--dur-base:260ms;
+--ds-accent:#b84a27;--ds-accent-ink:#fffdf8;
+--muted:#6f5942;--terra:#b84a27;
+}
+html{scroll-behavior:smooth}
+body{font-size:var(--text-base);line-height:var(--leading-body);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+:where(h1,h2,h3,h4){line-height:var(--leading-tight);text-wrap:balance}
+:where(h1){font-size:var(--text-4xl)}
+:where(h2){font-size:var(--text-3xl)}
+:where(h3){font-size:var(--text-2xl)}
+:where(h4){font-size:var(--text-xl)}
+:where(p){text-wrap:pretty}
+:where(section){padding-block:clamp(var(--space-6),8vw,var(--space-12))}
+:where(.container){width:min(var(--container),calc(100% - var(--space-4)));margin-inline:auto}
+.grid-12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--grid-gutter)}
+[class$="-grid"],[class*="-grid "]{gap:clamp(var(--space-2),2.5vw,var(--space-4))}
+img,video{max-width:100%;height:auto}
+::selection{background:var(--ds-accent);color:var(--ds-accent-ink)}
+a{transition:color var(--dur-fast) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+button,.btn,[class$="-btn"],[class*="-btn "]{min-height:44px;transition:transform var(--dur-fast) var(--ease-out),box-shadow var(--dur-base) var(--ease-out),background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+button:active,.btn:active,[class$="-btn"]:active{transform:translateY(1px) scale(.99)}
+input,select,textarea{min-height:48px;padding-block:var(--space-1);padding-inline:var(--space-2);border-radius:var(--radius-s);transition:border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+input:focus,select:focus,textarea:focus{border-color:var(--ds-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ds-accent) 20%,transparent);outline:none}
+:focus-visible{outline:2px solid var(--ds-accent);outline-offset:3px;border-radius:var(--radius-xs)}
+[class$="-card"]:not(.form-card,.modal-card,.hero-card,.support-card,.chat-card,.success-card,.summary-card,.detail-card,.delivery-card,.special-card){transition:transform var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+@media(hover:hover){
+[class$="-card"]:not(.form-card,.modal-card,.hero-card,.support-card,.chat-card,.success-card,.summary-card,.detail-card,.delivery-card,.special-card):hover{transform:translateY(-4px);box-shadow:var(--shadow-soft-lg)}
+}
+@media(max-width:1024px){
+:root{--grid-gutter:20px}
+}
+@media(max-width:768px){
+:root{--grid-gutter:16px}
+.grid-12{grid-template-columns:repeat(6,minmax(0,1fr))}
+:where(section){padding-block:var(--space-6)}
+}
+@media(max-width:480px){
+.grid-12{grid-template-columns:repeat(4,minmax(0,1fr))}
+button,.btn,[class$="-btn"],[class*="-btn "]{min-height:48px}
+input,select,textarea{font-size:16px}
+:where(.container){width:calc(100% - var(--space-4))}
+}
+@media(prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+</style></head>
 <body>
 <div class="ava-progress" id="ava-progress" aria-hidden="true"></div>
 <header>
